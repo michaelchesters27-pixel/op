@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>XAUUSD Auto MT5 Bridge</title>
+  <style>
+    :root{
+      --bg:#070b12;--panel:#0d1422;--panel2:#111b2d;--line:#23324b;
+      --text:#eef5ff;--muted:#8fa3bd;--green:#25e6a1;--red:#ff5f7a;
+      --amber:#ffd166;--blue:#7cc7ff;--shadow:0 18px 70px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:
+      radial-gradient(circle at 15% 0%,rgba(38,230,161,.16),transparent 34%),
+      radial-gradient(circle at 85% 8%,rgba(124,199,255,.13),transparent 32%),
+      linear-gradient(180deg,#050812,#0a0f19 70%,#050812);
+      color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:1180px;margin:0 auto;padding:26px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+    .brand h1{margin:0;font-size:34px;letter-spacing:-.04em}
+    .brand p{margin:7px 0 0;color:var(--muted);font-size:15px}
+    .live{display:flex;align-items:center;gap:8px;background:rgba(37,230,161,.11);border:1px solid rgba(37,230,161,.25);padding:10px 14px;border-radius:999px;color:var(--green);font-weight:800}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green)}
+    .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}
+    .card{background:linear-gradient(180deg,rgba(17,27,45,.94),rgba(11,17,29,.96));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+    .panel-title{margin:0 0 13px;font-size:18px;letter-spacing:-.02em}
+    .switchRow{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);background:#09101d;border-radius:20px;padding:18px;margin-bottom:14px}
+    .statusBig{font-size:30px;font-weight:950;letter-spacing:-.04em}
+    .on{color:var(--green)}.off{color:var(--red)}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .btn{border:0;border-radius:16px;padding:13px 16px;font-weight:900;cursor:pointer;color:#061018;background:#dbeafe}
+    .btn:hover{filter:brightness(1.08)}
+    .btn.primary{background:linear-gradient(135deg,var(--green),#7cf2ff)}
+    .btn.danger{background:linear-gradient(135deg,#ff5f7a,#ffb86b);color:#19070b}
+    .btn.dark{background:#1c2a42;color:var(--text);border:1px solid var(--line)}
+    .controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+    select,input{width:100%;background:#07101e;color:var(--text);border:1px solid var(--line);border-radius:15px;padding:13px 14px;font-size:16px;outline:none}
+    label{display:block;color:var(--muted);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+    .formGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+    .metric{background:#09101d;border:1px solid var(--line);border-radius:20px;padding:17px}
+    .metric span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+    .metric b{display:block;margin-top:8px;font-size:26px;letter-spacing:-.03em}
+    .tableWrap{overflow:auto;border-radius:18px;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;min-width:850px;background:#09101d}
+    th,td{padding:14px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+    .badge{display:inline-flex;padding:7px 10px;border-radius:999px;font-weight:950;font-size:12px}
+    .PENDING,.SEEN{background:#3a3218;color:var(--amber)}.EXECUTED{background:#11382c;color:var(--green)}
+    .ERROR,.EXPIRED,.REJECTED,.CANCELLED{background:#3d1723;color:#ff9cad}.EXECUTING,.ACCEPTED{background:#143251;color:#9fd0ff}
+    .BUY{color:var(--green);font-weight:950}.SELL{color:var(--red);font-weight:950}
+    .notice{border:1px solid rgba(255,209,102,.25);background:rgba(255,209,102,.09);color:#ffe7a3;border-radius:18px;padding:13px 15px;margin-top:14px}
+    @media(max-width:850px){.hero,.formGrid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}.brand h1{font-size:28px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <h1>XAUUSD Auto MT5 Bridge</h1>
+      <p>Live-price auto execution bridge for demo testing. The EA places the trade when a valid idea appears and Auto Trading is ON.</p>
+    </div>
+    <div class="live"><span class="dot"></span><span id="connectionText">Bridge Online</span></div>
+  </div>
+
+  <div class="hero">
+    <div class="card">
+      <h2 class="panel-title">Control Centre</h2>
+      <div class="switchRow">
+        <div>
+          <div class="muted small">Auto execution status</div>
+          <div id="autoState" class="statusBig off">LOADING</div>
+        </div>
+        <button id="toggleBtn" class="btn danger" onclick="toggleAuto()">Turn OFF</button>
+      </div>
+      <div class="formGrid">
+        <div>
+          <label>Take Profit RR</label>
+          <select id="rrSelect" onchange="saveSettings()">
+            <option value="0.5">0.5R</option><option value="0.6">0.6R</option><option value="0.7">0.7R</option>
+            <option value="0.8">0.8R</option><option value="0.9">0.9R</option><option value="1.0">1.0R</option><option value="1.1">1.1R</option>
+          </select>
+        </div>
+        <div>
+          <label>Stop Distance ($)</label>
+          <input id="stopDistance" type="number" step="0.1" min="0.5" value="5" onchange="saveSettings()" />
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" onclick="createIdea('BUY')">Create BUY idea</button>
+        <button class="btn danger" onclick="createIdea('SELL')">Create SELL idea</button>
+        <button class="btn dark" onclick="load()">Refresh</button>
+      </div>
+      <div class="notice">
+        Test ideas use live Twelve Data price for display, then the MT5 EA recalculates Entry/SL/TP from your broker’s live price at execution.
+      </div>
+      <p id="msg" class="small muted"></p>
+    </div>
+
+    <div class="card">
+      <h2 class="panel-title">EA setup</h2>
+      <div class="metric"><span>Execution</span><b>Automatic</b></div>
+      <div class="metric" style="margin-top:12px"><span>Order Type</span><b>Market</b></div>
+      <div class="metric" style="margin-top:12px"><span>Protection</span><b>1 active max</b></div>
+      <p class="small muted">In MT5 Inputs: AutoExecute=true. BridgeBaseUrl is this Netlify site. BridgeApiToken is your BRIDGE_API_TOKEN / BRIDGE_API_KEY value.</p>
+    </div>
+  </div>
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="card">
+    <h2 class="panel-title">Latest trade ideas</h2>
+    <div id="table" class="muted">Loading...</div>
+  </div>
+</div>
+
+<script>
+let settings={auto_enabled:false, rr:1.0, stop_distance:5};
+
+function setMsg(t){document.getElementById('msg').textContent=t||''}
+
+async function load(){
+  const box=document.getElementById('table'); box.textContent='Loading...';
+  try{
+    const [dashRes,setRes]=await Promise.all([
+      fetch('/.netlify/functions/dashboard-data'),
+      fetch('/.netlify/functions/bridge-settings')
+    ]);
+    const j=await dashRes.json();
+    const sj=await setRes.json();
+    if(sj.settings){settings=sj.settings; applySettings();}
+    const trades=j.trades||[];
+    const counts={
+      total:trades.length,
+      pending:trades.filter(t=>['PENDING','SEEN'].includes(t.status)).length,
+      executing:trades.filter(t=>['ACCEPTED','EXECUTING'].includes(t.status)).length,
+      executed:trades.filter(t=>t.status==='EXECUTED').length
+    };
+    document.getElementById('metrics').innerHTML=
+      `<div class="metric"><span>Total</span><b>${counts.total}</b></div>
+       <div class="metric"><span>Pending</span><b>${counts.pending}</b></div>
+       <div class="metric"><span>Executing</span><b>${counts.executing}</b></div>
+       <div class="metric"><span>Executed</span><b>${counts.executed}</b></div>`;
+    if(!trades.length){box.textContent='No trade ideas yet.';return}
+    box.innerHTML='<div class="tableWrap"><table><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>RR</th><th>Entry</th><th>SL</th><th>TP</th><th>Status</th><th>Ticket</th></tr></thead><tbody>'+
+    trades.map(t=>`<tr><td>${new Date(t.created_at).toLocaleString()}</td><td>${t.symbol}</td><td class="${t.side}">${t.side}</td><td>${t.rr??''}</td><td>${fmt(t.entry_price)}</td><td>${fmt(t.stop_loss)}</td><td>${fmt(t.take_profit)}</td><td><span class="badge ${t.status}">${t.status}</span></td><td>${t.broker_ticket||''}</td></tr>`).join('')+
+    '</tbody></table></div>';
+  }catch(e){
+    box.textContent='Could not load. Check Netlify env vars and Supabase SQL.';
+    console.error(e);
+  }
+}
+
+function fmt(v){return v==null?'':Number(v).toFixed(2)}
+
+function applySettings(){
+  document.getElementById('rrSelect').value=String(Number(settings.rr||1).toFixed(1));
+  document.getElementById('stopDistance').value=Number(settings.stop_distance||5);
+  const state=document.getElementById('autoState'), btn=document.getElementById('toggleBtn');
+  if(settings.auto_enabled){
+    state.textContent='ON'; state.className='statusBig on'; btn.textContent='Turn OFF'; btn.className='btn danger';
+  }else{
+    state.textContent='OFF'; state.className='statusBig off'; btn.textContent='Turn ON'; btn.className='btn primary';
+  }
+}
+
+async function saveSettings(){
+  settings.rr=Number(document.getElementById('rrSelect').value);
+  settings.stop_distance=Number(document.getElementById('stopDistance').value);
+  const r=await fetch('/.netlify/functions/bridge-settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(settings)});
+  const j=await r.json();
+  if(!r.ok){setMsg(j.error||'Could not save settings');return}
+  settings=j.settings; applySettings(); setMsg('Settings saved.');
+}
+
+async function toggleAuto(){
+  settings.auto_enabled=!settings.auto_enabled;
+  await saveSettings();
+}
+
+async function createIdea(side){
+  setMsg('Creating '+side+' idea from live price...');
+  const rr=Number(document.getElementById('rrSelect').value);
+  const stop_distance=Number(document.getElementById('stopDistance').value||5);
+  try{
+    const r=await fetch('/.netlify/functions/create-trade-idea',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({symbol:'XAUUSD', side, rr, stop_distance, source:'dashboard', force:false})
+    });
+    const j=await r.json();
+    if(!r.ok){setMsg(j.error||'Could not create idea');return}
+    setMsg(`${side} idea created. EA will auto-place it only if Auto is ON in dashboard and MT5.`);
+    await load();
+  }catch(e){setMsg('Create idea failed. Check Netlify function logs.')}
+}
+
+load();
+setInterval(load,5000);
+</script>
+</body>
+</html>

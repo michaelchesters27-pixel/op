@@ -1,0 +1,1 @@
+Use AutoBridgeEA.mq5 only. Delete/ignore SemiAutoBridgeEA. Compile AutoBridgeEA.mq5 in MetaEditor, then attach AutoBridgeEA to XAUUSD.
